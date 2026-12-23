@@ -1,4 +1,4 @@
-# Cellmate: notes for Claude Code
+# The Party Line (Cellmate): notes for Claude Code
 
 A voice companion inside a rotary phone. The main build runs on a Raspberry Pi
 Zero 2 W (`cellmate_pi/`) and uses the OpenAI Realtime API. The offline Intel NUC

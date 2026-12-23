@@ -1,4 +1,4 @@
-# Cellmate on a Raspberry Pi Zero 2 W
+# The Party Line on a Raspberry Pi Zero 2 W
 
 In this build a Pi Zero 2 W sits inside the phone. It reads the hook switch and
 rotary dial on its own GPIO pins (no Pico), plays the dial tone and ringback,

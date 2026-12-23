@@ -1,10 +1,16 @@
-# Cellmate
+# The Party Line
 
-A voice companion living inside a vintage rotary telephone.
+A vintage rotary phone that calls Bellweather, a small 1950s American town that
+doesn't exist.
 
-Pick up the handset, dial a number, and talk. A Raspberry Pi Zero 2 W hidden in
+Dial 2 and Mabel picks up at the diner. Dial 4 for Frank at the tavern, or 0 for
+Dorothy, who runs the switchboard and swears she never listens in. The residents
+are AI characters with their own voices and opinions. They remember your calls,
+and they gossip about each other between them.
+
+A Raspberry Pi Zero 2 W hidden in
 the base reads the original hook switch and rotary dial, plays the dial tone,
-and connects you to Cellmate or one of the other characters on the Party Line.
+and puts your call through.
 A PiSugar 3 Air battery powers it, so everything fits inside the phone and it
 can go anywhere there's Wi-Fi or a phone hotspot.
 
@@ -18,8 +24,12 @@ can go anywhere there's Wi-Fi or a phone hotspot.
 > API over Wi-Fi. For a version that never touches the network, see the
 > [Intel NUC backup design](#backup-design-intel-nuc-fully-offline).
 
-> Cellmate is a companion, **not therapy** and not a medical device.
-> See [Disclaimer](#disclaimer).
+> The characters are AI, for entertainment and company. This is **not therapy** and
+> not a medical device. See [Disclaimer](#disclaimer).
+
+**Why does the code say "Cellmate"?** That was the project's first name, and it's
+still the name of the character on line 1 and of the commands, such as
+`cellmate-pi`.
 
 ## How it works
 
@@ -82,7 +92,7 @@ Each of the six wires gets its own connector and jumper: two from the hook switc
 and four from the dial. Make these connections with the power off.
 
 The PiSugar 3 Air powers the Pi and talks to it over GPIO 2 and 3 (I2C). The
-Cellmate software doesn't read its battery level or control its power yet.
+phone's software doesn't read its battery level or control its power yet.
 
 ## Install
 
@@ -104,12 +114,12 @@ password. This works even if that network isn't in range yet. The Pi remembers
 every network you add.
 
 **Taking the phone with you?** Add your cell phone's hotspot before you leave
-home. Then turn the hotspot on wherever you are and Cellmate has a connection.
+home. Then turn the hotspot on wherever you are and the phone has a connection.
 
 > Wi-Fi passwords are stored by Raspberry Pi OS on the microSD card, never in
 > this repository. Don't put them in `config/pi.toml` or any other project file.
 
-### 2. Cellmate
+### 2. The phone software
 
 Connect to the Pi over SSH, then:
 
@@ -136,7 +146,7 @@ dial tone when you lift it, set `wake_call = false` in `config/pi.toml`.
 
 | Dial | Who answers |
 |---|---|
-| 1 | Cellmate |
+| 1 | Cellmate, the fellow who lives in the telephone |
 | 2 | Mabel, diner waitress |
 | 3 | Sergeant Briggs |
 | 4 | Frank, bartender |
@@ -212,7 +222,7 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev,pi]" pyserial
 
 ## Disclaimer
 
-Cellmate is not a substitute for professional therapy, psychiatric care, or
+The Party Line is not a substitute for professional therapy, psychiatric care, or
 crisis services, and is not a medical device. It is not intended to diagnose,
 treat, cure, or prevent any condition. It is provided for educational,
 experimental, and personal-development purposes only. It cannot place calls;
@@ -220,7 +230,7 @@ in an emergency, use a phone to call 911, or call or text 988 (US).
 
 Several US states regulate AI that offers therapy or mental-health services
 (for example Illinois and Nevada restrict it, and Utah requires disclosures).
-If you distribute or sell Cellmate, get legal advice and don't market it as
+If you distribute or sell this project, get legal advice and don't market it as
 therapy.
 
 ## License
@@ -237,5 +247,5 @@ licenses:
 | ONNX Runtime | MIT |
 | Piper (`piper-tts`) | GPL-3.0-or-later |
 
-If you distribute Cellmate bundled with these, review the GPL terms for the
+If you distribute this project bundled with these, review the GPL terms for the
 combined work.
