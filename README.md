@@ -11,7 +11,7 @@ and they gossip about each other between them.
 A Raspberry Pi Zero 2 W hidden in
 the base reads the original hook switch and rotary dial, plays the dial tone,
 and puts your call through.
-A PiSugar 3 Air battery powers it, so everything fits inside the phone and it
+A battery under the dial powers it, so everything fits inside the phone and it
 can go anywhere there's Wi-Fi or a phone hotspot.
 
 <p align="center">
@@ -64,7 +64,9 @@ still the name of the character on line 1 and of the commands, such as
 | WAGO lever connectors (6), two-slot | Join the phone's dial and hook switch wires to the jumper wires, with no soldering |
 | Female jumper wires | Run from the WAGO connectors to the Pi's GPIO header |
 | 3D-printed sled | Holds the Pi and connectors on the phone's base plate. [Files and print settings](hardware/sled/README.md) |
-| PiSugar 3 Air | Battery and power board for the Pi. It uses GPIO 2 and 3, so leave those free |
+| PiSugar 3 Air | Charging and power board that mounts under the Pi. The battery isn't included. It uses GPIO 2 and 3, so leave those free |
+| 3.7 V LiPo battery | One cell with a JST-PH 2.0 mm plug. This phone uses a 2,500 mAh Adafruit #328. **Read the [polarity warning](hardware/sled/README.md#battery) first** |
+| M2.5 standoffs (4) | Small threaded posts, one per corner, that hold the Pi and PiSugar up off the sled |
 | OpenAI API key | Calls are billed to your OpenAI account |
 
 ## Wiring
@@ -91,7 +93,10 @@ The joints are made with six WAGO lever connectors, which sit in the 3D-printed 
 Each of the six wires gets its own connector and jumper: two from the hook switch
 and four from the dial. Make these connections with the power off.
 
-The PiSugar 3 Air powers the Pi and talks to it over GPIO 2 and 3 (I2C). The
+![Side view with the cover off: a flat silver battery on the base plate under the tilted dial, and the Pi stacked on the PiSugar board at the back of the orange sled](docs/images/battery-under-dial.jpg)
+
+The PiSugar 3 Air sits under the Pi, and its battery goes on the base plate under
+the dial. [How to fit them](hardware/sled/README.md#battery). The
 phone's software doesn't read its battery level or control its power yet.
 
 ## Install

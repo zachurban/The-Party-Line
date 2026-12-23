@@ -36,6 +36,29 @@ Work with the power disconnected.
 
 ## Battery
 
-V2 was designed for a phone powered by a cable. It has no mount for the PiSugar
-3 Air, which sits underneath the Pi, so check the height under the Pi before
-printing. The post height is `rise` in the OpenSCAD file (5 mm).
+The sled was drawn for a phone powered by a cable, but a battery fits without
+changing it: the PiSugar 3 Air mounts under the Pi, and the battery goes in the
+open space under the dial.
+
+![Side view with the cover off: a flat silver battery on the base plate under the tilted dial, and the Pi stacked on the PiSugar board at the back of the orange sled](../../docs/images/battery-under-dial.jpg)
+
+> **Check the polarity before you plug in the battery.** The Adafruit #328 used
+> here has its plug wired the opposite way to the PiSugar 3 Air. Plugged in as
+> sold, it can destroy the board. Match red to **+** and black to **−** on the
+> board's own markings, and confirm with a multimeter. If yours is reversed, use a
+> JST-PH adapter that swaps the wires. Label the battery so nobody plugs it into
+> something else later.
+
+1. With no power connected, mount the PiSugar under the Pi with its screws. Its
+   spring pins must touch the solder joints under the header, at the microSD end.
+2. Raise the pair above the sled's posts on standoffs, so the PiSugar and its
+   battery plug clear the plastic.
+3. Lay the battery flat on the base plate under the dial. Put thin foam or
+   insulating tape under it and along any metal edge or rivet it could rub on, and
+   fix it so it can't slide.
+4. Run the battery wires back to the PiSugar, clear of the hook arm and its spring.
+5. Turn the dial and work the hook before closing the shell. Nothing should press
+   on the battery.
+
+Charge through the PiSugar's USB-C port, not the Pi's own power port. Stay nearby
+for the first charge. Stop using any battery that is swollen, dented or gets hot.
