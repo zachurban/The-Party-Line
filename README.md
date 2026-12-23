@@ -66,7 +66,7 @@ still the name of the character on line 1 and of the commands, such as
 | 3D-printed sled | Holds the Pi and connectors on the phone's base plate. [Files and print settings](hardware/sled/README.md) |
 | PiSugar 3 Air | Charging and power board that mounts under the Pi. The battery isn't included. It uses GPIO 2 and 3, so leave those free |
 | 3.7 V LiPo battery | One cell with a JST-PH 2.0 mm plug. This phone uses a 2,500 mAh Adafruit #328. **Read the [polarity warning](hardware/sled/README.md#battery) first** |
-| M2.5 standoffs (4) | Small threaded posts, one per corner, that hold the Pi and PiSugar up off the sled |
+| M2.5 standoffs, 8 mm (4) | Small threaded posts, one per corner, that hold the Pi and PiSugar up off the sled |
 | OpenAI API key | Calls are billed to your OpenAI account |
 
 ## Wiring

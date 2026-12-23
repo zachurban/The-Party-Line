@@ -51,8 +51,9 @@ open space under the dial.
 
 1. With no power connected, mount the PiSugar under the Pi with its screws. Its
    spring pins must touch the solder joints under the header, at the microSD end.
-2. Raise the pair above the sled's posts on standoffs, so the PiSugar and its
-   battery plug clear the plastic.
+2. Raise the pair above the sled's posts on four M2.5 standoffs, so the PiSugar and
+   its battery plug clear the plastic. The ones in the photo measure about 7.5 mm;
+   8 mm is the nearest common size. Check that the shell still closes.
 3. Lay the battery flat on the base plate under the dial. Put thin foam or
    insulating tape under it and along any metal edge or rivet it could rub on, and
    fix it so it can't slide.
