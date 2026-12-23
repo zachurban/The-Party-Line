@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+# models and private data never belong in git
+models/
+var/
+vendor/
+eval_report*.jsonl
+*.wav
+!assets/operator/*.wav
+.env
+
+# lgpio notification files (Pi build)
+.lgd-nfy*

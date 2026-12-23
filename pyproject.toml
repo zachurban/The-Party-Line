@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cellmate"
+dynamic = ["version"]
+description = "A voice companion living inside a vintage rotary telephone."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26",
+  "httpx>=0.27",
+  "cryptography>=42",
+]
+
+[project.optional-dependencies]
+voice = [
+  "sounddevice>=0.4.6",
+  "faster-whisper>=1.0",
+  "piper-tts>=1.3",
+  # Kokoro TTS; versions validated on Python 3.13 with onnxruntime 1.32.0 / numpy 2.5.5
+  "kokoro-onnx==0.6.1",
+  "espeakng-loader==0.2.4",
+  "phonemizer==3.6.0",
+  "onnxruntime==1.32.0",
+  "pyserial>=3.5",
+]
+outside-line = ["dbus-next>=0.2.3"]
+# Raspberry Pi Zero 2 W build (cellmate_pi): see docs/PI.md
+pi = ["sounddevice>=0.4.6", "websockets>=13", "gpiozero>=2.0"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+cellmate = "cellmate.__main__:main"
+cellmate-pi = "cellmate_pi.__main__:main"
+
+[tool.setuptools]
+packages = ["cellmate", "cellmate_pi"]
+
+[tool.setuptools.dynamic]
+version = { attr = "cellmate.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"

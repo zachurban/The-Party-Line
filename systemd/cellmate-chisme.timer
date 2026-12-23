@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Party Line off-screen drama at 7:00 local time
+
+[Timer]
+OnCalendar=*-*-* 07:00:00
+# The Pi may be unplugged at 7:00: run once at the next boot instead.
+Persistent=true
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

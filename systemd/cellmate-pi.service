@@ -1,0 +1,27 @@
+[Unit]
+Description=Cellmate phone (Raspberry Pi, OpenAI Realtime)
+Wants=network-online.target
+After=network-online.target sound.target
+
+[Service]
+User=@USER@
+SupplementaryGroups=audio gpio
+WorkingDirectory=@ROOT@
+# OPENAI_API_KEY=... (root-only file; see docs/PI.md)
+EnvironmentFile=-/etc/cellmate/openai.env
+# lgpio writes small notification files to its working directory; keep them in the private /tmp
+Environment=LG_WD=/tmp
+ExecStart=@ROOT@/.venv/bin/cellmate-pi -c @ROOT@/config/pi.toml run
+Restart=always
+RestartSec=15
+# A config error (exit 78) won't be fixed by retrying
+RestartPreventExitStatus=78
+# Hardening: only the memory directory is writable
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=@ROOT@/var
+
+[Install]
+WantedBy=multi-user.target

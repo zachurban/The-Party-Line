@@ -1,0 +1,30 @@
+[Unit]
+Description=Cellmate phone
+After=cellmate-llm.service sound.target
+Requires=cellmate-llm.service
+
+[Service]
+User=@USER@
+SupplementaryGroups=audio dialout
+WorkingDirectory=@ROOT@
+# Wait for the model to finish loading before taking calls
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 120); do curl -sf http://127.0.0.1:8080/health >/dev/null && exit 0; sleep 1; done; exit 1'
+ExecStart=@ROOT@/.venv/bin/cellmate -c @ROOT@/config/cellmate.toml run
+Restart=always
+RestartSec=3
+# A config error (exit 78) won't be fixed by retrying
+RestartPreventExitStatus=78
+Environment=HF_HUB_OFFLINE=1
+# Network lock: the kernel drops every packet except to/from 127.0.0.1, whatever a library
+# tries (127.0.0.1 only, not "localhost": that would include the DNS stub at 127.0.0.53).
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1
+# Hardening: only the memory directory is writable
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=@ROOT@/var
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,32 @@
+[Unit]
+Description=Cellmate language model (llama-server, localhost only)
+After=network.target
+
+[Service]
+User=@USER@
+WorkingDirectory=@ROOT@
+# --host 127.0.0.1: never reachable from the network
+# -np 1: one slot, so every request reuses the one prompt cache (the phone has one caller)
+# mlock (--mlock, or --load-mode mmap+mlock on newer llama.cpp): keep weights in RAM; --jinja: use the model's own chat template
+# Full CPU speed for inference ("+" runs this one line as root). Remove to keep the
+# distro default (powersave), which is cooler and quieter but slower.
+ExecStartPre=+/bin/sh -c 'for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do echo performance > "$g"; done'
+ExecStart=@ROOT@/vendor/llama.cpp/build/bin/llama-server \
+  -m @ROOT@/models/llm.gguf --host 127.0.0.1 --port 8080 \
+  -c 8192 -np 1 -t @THREADS@ @MLOCK@ --jinja --no-webui --reasoning off
+Restart=always
+RestartSec=3
+LimitMEMLOCK=infinity
+# Network lock: the kernel drops every packet except to/from 127.0.0.1, whatever a library
+# tries (127.0.0.1 only, not "localhost": that would include the DNS stub at 127.0.0.53).
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1
+# Hardening
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadOnlyPaths=@ROOT@
+
+[Install]
+WantedBy=multi-user.target

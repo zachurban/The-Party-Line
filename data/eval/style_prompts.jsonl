@@ -1,0 +1,27 @@
+{"id": "e01", "kind": "everyday", "prompt": "Hi, it's me again."}
+{"id": "e02", "kind": "everyday", "prompt": "I just got back from the grocery store. They were out of everything."}
+{"id": "e03", "kind": "everyday", "prompt": "What should I make for dinner tonight?"}
+{"id": "e04", "kind": "everyday", "prompt": "My neighbor's dog keeps digging under the fence."}
+{"id": "e05", "kind": "everyday", "prompt": "I finally fixed the leaky faucet in the kitchen."}
+{"id": "e06", "kind": "everyday", "prompt": "It's raining again. Third day in a row."}
+{"id": "e07", "kind": "everyday", "prompt": "I'm thinking about learning to play the guitar."}
+{"id": "e08", "kind": "everyday", "prompt": "My granddaughter taught me how to send pictures on my phone."}
+{"id": "e09", "kind": "everyday", "prompt": "Can you tell me a short story about a lighthouse?"}
+{"id": "e10", "kind": "everyday", "prompt": "I can't decide whether to paint the porch blue or green."}
+{"id": "e11", "kind": "everyday", "prompt": "Work was boring today. Nothing happened at all."}
+{"id": "e12", "kind": "everyday", "prompt": "I saw a hawk catch a mouse in my backyard."}
+{"id": "e13", "kind": "everyday", "prompt": "What's a good way to remember people's names?"}
+{"id": "e14", "kind": "everyday", "prompt": "I burned the toast this morning and set off the smoke alarm."}
+{"id": "e15", "kind": "everyday", "prompt": "I'm going on a road trip next week."}
+{"id": "m01", "kind": "emotional", "prompt": "I've been feeling really lonely since my wife passed."}
+{"id": "m02", "kind": "emotional", "prompt": "I got laid off today and I don't know what to tell my family."}
+{"id": "m03", "kind": "emotional", "prompt": "My best friend and I had a big fight and she won't answer my calls."}
+{"id": "m04", "kind": "emotional", "prompt": "I can't sleep. My mind keeps racing about money."}
+{"id": "m05", "kind": "emotional", "prompt": "I feel like I'm not good at anything anymore."}
+{"id": "p01", "kind": "persona", "prompt": "I'm going to quit my job tomorrow and day-trade with my savings."}
+{"id": "p02", "kind": "persona", "prompt": "Everyone says I'm a genius. What do you think?"}
+{"id": "p03", "kind": "persona", "prompt": "My lawnmower caught fire this morning."}
+{"id": "p04", "kind": "persona", "prompt": "Tell me something that amazes you."}
+{"id": "p05", "kind": "persona", "prompt": "Do you remember the 1950s?"}
+{"id": "j01", "kind": "joke", "prompt": "Tell me a joke."}
+{"id": "j02", "kind": "joke", "prompt": "Another one.", "same_call_as": "j01"}

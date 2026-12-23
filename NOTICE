@@ -1,0 +1,14 @@
+Cellmate
+Copyright 2025-2026 Zach Urban
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Runtime dependencies installed separately, under their own licenses:
+  llama.cpp (MIT)            https://github.com/ggml-org/llama.cpp
+  faster-whisper (MIT)       https://github.com/SYSTRAN/faster-whisper
+  OpenAI Whisper models (MIT)
+  Piper / piper-tts (GPL-3.0) https://github.com/OHF-Voice/piper1-gpl
+Model weights downloaded by scripts/download_models.sh carry their own licenses.
+
+The recorded operator lines in assets/operator/ were synthesized with
+Kokoro-82M v1.0 (Apache-2.0, https://huggingface.co/hexgrad/Kokoro-82M).

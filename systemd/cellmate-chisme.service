@@ -1,0 +1,19 @@
+[Unit]
+Description=Cellmate Party Line: one off-screen telenovela development (gpt-4o-mini)
+Wants=network-online.target
+After=network-online.target time-sync.target
+
+[Service]
+Type=oneshot
+User=@USER@
+WorkingDirectory=@ROOT@
+# OPENAI_API_KEY=... (root-only file; see docs/PI.md)
+EnvironmentFile=-/etc/cellmate/openai.env
+ExecStart=@ROOT@/.venv/bin/python -m cellmate_pi.daily_chisme
+TimeoutStartSec=120
+# Hardening: only the memory directory is writable
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=@ROOT@/var

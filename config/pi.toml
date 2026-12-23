@@ -1,0 +1,102 @@
+diagnostics_s = 0  # seconds, 0 disables numeric reports
+battery_path = ""  # optional verified Linux power_supply directory
+stop_on_critical = false  # stop application when idle, never powers off the OS
+low_percent = 20
+critical_percent = 8
+
+# Cellmate on the Raspberry Pi Zero 2 W (OpenAI Realtime). Paths are relative to the repository root.
+# The NUC build keeps using config/cellmate.toml; both share assets/ and config/party_line.toml.
+
+persona_name = "Cellmate"
+system_prompt = "assets/system_prompt.md"
+log_level = "INFO"            # words are never logged at any level
+
+[openai]
+model = "gpt-realtime-2.1"    # "gpt-realtime-2.1-mini" is cheaper and a little quicker
+api_key_env = "OPENAI_API_KEY"
+turn_detection = "semantic_vad"   # or "server_vad" (then silence_duration_ms applies)
+eagerness = "auto"            # semantic_vad: "low" waits longer before answering, "high" answers sooner
+silence_duration_ms = 600
+noise_reduction = "near_field"    # a handset held to the mouth; "" to turn off
+# Hears "erase all memory" / "forget this call". "" turns those off (and saves a little).
+transcribe_model = "gpt-4o-mini-transcribe"
+connect_timeout_s = 10.0
+
+[audio]
+ambience = 0.0  # optional procedural sounds, try 0.008
+device = "POP Phone"          # part of the name shown by `cellmate-pi audio`
+sample_rate = 48000           # the POP Phone's native rate; must be a multiple of 24000
+output_gain = 1.0
+tone_level = 0.12
+half_duplex = false           # true if the earpiece leaks into the mic and the voice keeps cutting itself off
+holdoff_s = 0.25
+volume_control = "PCM"        # say "volume up" / "volume down" on a call; "" turns that off
+volume_step_db = 3.0          # how much one "volume up" changes the earpiece
+volume_min_db = -24.0         # the POP Phone's own range is about -28 to -1 dB
+volume_max_db = -1.0
+
+[gpio]
+# BCM GPIO numbers (not physical pins). GPIO 2 and 3 stay free for the PiSugar.
+hook_pin = 17                 # physical pin 11
+hook_closed_means_off_hook = true
+dial_pulse_pin = 27           # physical pin 13 (blue)
+dial_off_normal_pin = 22      # physical pin 15 (white)
+wipe_pin = -1                 # -1 = no wipe button; e.g. 23 (physical pin 16)
+wipe_hold_s = 5.0
+hook_debounce_ms = 30
+dial_debounce_ms = 8
+dial_timeout_ms = 300
+
+[party_line]
+living_seven = false  # experimental two-session conversation
+world_tokens = 700  # per-character fictional context ceiling, zero disables
+creator = false  # true: characters have opinions about their creator (put your name in config/creator.toml)
+local_operator = true  # false restores live Dorothy and her improvised gossip
+enabled = true
+dial_timeout_s = 4.0          # no digit in this time: Cellmate answers
+ring_min_s = 1.0              # ringback plays at least this long
+wake_call = true              # after boot: silent until the hook switch is pressed once, then Cellmate calls you
+wake_ring_s = 60.0            # that call rings this long (in the earpiece) before giving up
+
+[call]
+idle_hangup_s = 120.0         # nobody has spoken for two minutes: the far end hangs up
+max_minutes = 30.0
+
+[memory]
+save_summaries = true
+send_prior = true
+share_name = false
+retention_days = 0  # positive expires local summaries and discards undated profile facts
+mode = "summaries"            # "off" = nothing survives hang-up
+data_dir = "var"
+max_summaries_in_prompt = 5
+
+[chisme]
+# Telenovela gossip that travels between the Party Line characters (docs/PI.md, section 7).
+# Stored encrypted in var/chisme.db; "erase all memory" erases it too.
+enabled = true
+model = "gpt-4o-mini"         # rumor extraction after each call, and the daily off-screen drama
+max_rumors_in_prompt = 2      # unheard rumors a character gets when dialed
+crossed_wires_turns = 6       # dial 8: how many more rounds they argue if you stay silent (each costs audio)
+
+[voices]
+# Realtime voices: alloy, ash, ballad, coral, echo, sage, shimmer, verse, marin, cedar
+Cellmate = "cedar"
+Dorothy = "shimmer"
+Mabel = "coral"
+"Sergeant Briggs" = "ash"
+Frank = "echo"
+Artie = "verse"
+Reginald = "ballad"
+
+[callbacks]
+enabled = false
+unsolicited = false
+personal = false
+do_not_disturb = false
+quiet_start = 20
+quiet_end = 9
+daily_max = 1
+delay_minutes = 30
+interval_minutes = 120
+expire_hours = 24

@@ -1,0 +1,84 @@
+# Compatibility profile for the original Bolt trial command.
+# Cellmate configuration. Paths are relative to the repository root.
+
+persona_name = "Cellmate"
+system_prompt = "assets/system_prompt.md"
+log_level = "INFO"
+log_transcripts = false   # leave off: logs would otherwise hold what was said
+
+OUTSIDE_LINE_ENABLED = false
+
+[audio]
+sample_rate = 16000
+# Substring of the device name (see `cellmate doctor -v`). "default" = ALSA's default device,
+# which scripts/use_hw_audio.sh points at the onboard card with rate conversion; for a USB
+# sound card use e.g. "USB Audio".
+# Also accepted: "hw:CARD=<id>" (ALSA card id, stable across reboots). A device that isn't found is
+# an error at startup; Cellmate never falls back to another device.
+input_device = "default"
+output_device = "default"
+output_sample_rate = 48000    # the codec's native rate; the voice is resampled once, band-limited
+vad_threshold_db = -42.0
+silence_to_end_s = 0.7        # raise (e.g. 1.0-1.5) if it cuts people off mid-thought
+mic_holdoff_s = 0.15          # ignore the mic this long after Cellmate stops (earpiece bleed)
+max_utterance_s = 45.0
+no_speech_timeout_s = 25.0
+output_gain = 1.0
+dial_tone = true              # play two short ringback tones before the greeting
+
+[stt]
+backend = "faster-whisper"
+model = "base.en"             # benchmarked fastest with no extra errors (scripts/bench_stt.py); downloaded once into models/whisper
+compute_type = "int8"
+threads = 4
+# Whisper invents stock phrases ("Thank you.", "Okay.", "Bye.") on noise, but people say
+# them too. One is kept as a real reply only if Whisper's scores and the loudness agree it
+# was speech; otherwise the turn is dropped and the scores (never the words) are logged.
+keep_short_max_no_speech_prob = 0.4   # Whisper's no-speech probability must be below this
+keep_short_min_logprob = -0.8         # Whisper's mean token log-probability must be above this
+keep_short_min_db = -35.0             # loudest 0.3 s, 100 Hz high-passed, must reach this dBFS
+
+[llm]
+backend = "llama-server"      # "echo" to test the pipeline without a model
+url = "http://127.0.0.1:8080"
+enable_thinking = false
+temperature = 0.7
+max_tokens = 120              # everyday replies plus room to finish the sentence
+max_tokens_long = 220         # when a story or an explanation was asked for
+max_words = 45                # stop at the first sentence end after this many spoken words
+max_words_long = 90
+history_tokens = 6000         # long calls: trim once, in one chunk, when the context reaches this
+history_keep_tokens = 600     # recent turns kept after a trim; older ones become a running summary
+
+[tts]
+backend = "piper"             # faster first audio on the NUC; "kokoro" selects the am_adam voice below
+# Piper
+voice = "models/en_US-lessac-high.onnx"
+length_scale = 1.05           # slightly slower than default; calmer on a phone
+sentence_gap_s = 0.03         # pause between sentences, added after trimming the voice's own silence
+# Kokoro (scripts/download_models.sh fetches the model, INT8 model and voices)
+kokoro_model = "models/kokoro/kokoro-v1.0.int8.onnx"   # ~5% faster than kokoro-v1.0.onnx (FP32) here
+kokoro_voices = "models/kokoro/voices-v1.0.bin"
+kokoro_voice = "am_adam"      # audition: .venv/bin/python scripts/audition_voices.py
+kokoro_speed = 1.0            # 0.5-2.0
+onnx_intra_op_threads = 4     # fastest first sentence on this NUC (docs/BENCHMARKS.md)
+onnx_inter_op_threads = 1
+onnx_allow_spinning = false
+
+[memory]
+mode = "summaries"            # "off" = nothing survives hang-up
+data_dir = "var"
+max_summaries_in_prompt = 5
+
+[safety]
+region = "US"                 # "US" or "INTL" (see cellmate/safety.py)
+disclose_every_session = false
+
+[hardware]
+input = "serial"
+serial_port = "/dev/serial/by-id/usb-Raspberry_Pi_Pico_E66480454F149B32-if00"
+wipe_hold_s = 5.0
+
+[party_line]
+enabled = true
+dial_timeout_s = 4.0
