@@ -157,6 +157,7 @@ dial tone when you lift it, set `wake_call = false` in `config/pi.toml`.
 | 4 | Frank, bartender |
 | 5 | Artie, late-night radio host |
 | 6 | Reginald, butler |
+| 7 | The Time Line: dial a year next and talk to someone living in it ([1945 so far](docs/PI.md#8-the-time-line-dial-a-year)) |
 | 8 | Crossed Wires: two characters already mid-argument |
 | 9 | A mystery caller |
 | 0 | Dorothy, the operator, reads the directory |
@@ -208,7 +209,7 @@ It shares this repository's prompts, characters and memory format:
 cellmate_pi/       the Pi Zero app: GPIO, dial, audio, Realtime calls, gossip
 cellmate/          the NUC app; its memory and safety modules are shared with the Pi
 config/            pi.toml (Pi), cellmate.toml (NUC), party_line.toml and creator.toml
-assets/            system prompt, Party Line characters, operator recordings
+assets/            system prompt, Party Line characters, year packs, operator recordings
 scripts/           pi_install.sh (Pi), install.sh (NUC), tests and benchmarks
 systemd/           service units for both builds
 hardware/          3D-printed sled: STL, OpenSCAD and fit template

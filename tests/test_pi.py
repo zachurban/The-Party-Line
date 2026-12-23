@@ -136,6 +136,7 @@ def test_config_rejects_typos(tmp_path):
 def cfg(tmp_path):
     c = load()
     c.memory.data_dir = str(tmp_path / "var")
+    c.party_line.time_line = False  # tests/test_timeline.py turns it on
     return c
 
 

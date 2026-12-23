@@ -63,6 +63,7 @@ class GpioCfg:
 @dataclass
 class PartyLineCfg:
     living_seven: bool = False
+    time_line: bool = False  # dial 7, then a year (cellmate_pi/timeline.py)
     world_tokens: int = 700
     local_operator: bool = True
     enabled: bool = True
@@ -179,6 +180,8 @@ def load(path: str | Path | None = None) -> Config:
     cfg = _build(Config, kwargs, "the top level")
     if not 0 <= cfg.critical_percent < cfg.low_percent <= 100:
         raise ConfigError("invalid battery thresholds")
+    if cfg.party_line.time_line and cfg.party_line.living_seven:
+        raise ConfigError("party_line.time_line and living_seven both use dial 7; turn one off")
     c = cfg.callbacks
     if not (
         0 <= c.quiet_start <= 23

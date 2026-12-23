@@ -1,5 +1,6 @@
 """Who answers: Cellmate on 1, the Party Line characters on 2-6, a mystery caller on 9,
 Dorothy reading the directory on 0, and (with [chisme] enabled) Crossed Wires on 8.
+With party_line.time_line, 7 reaches someone living in another year (timeline.py).
 
 With the Chisme Engine, each character dialed also gets the newest rumors they
 haven't heard, as a ## CURRENT PARTY LINE CHISME section of their instructions,
@@ -23,6 +24,7 @@ from cellmate.memory import Memory
 from . import chisme_engine as chisme
 from . import world
 from .config import Config
+from .timeline import Pack, TimeLine
 
 # The shared prompts were written for the offline build. This keeps the character honest here.
 VOLUME_NOTE = ("The caller can say 'volume up' or 'volume down' to change the earpiece volume; the telephone "
@@ -94,6 +96,7 @@ class Persona:
     scene_turns: int = 0  # no greeting: the model opens; then this many more turns while the caller is silent
     chisme_ids: tuple[int, ...] = ()  # rumors handed to this persona (for the Telephone Game)
     scene_pair: tuple[str, ...] = ()  # Crossed Wires: the two characters on the line
+    year: int = 0  # the Time Line: the year this person lives in
 
 
 def build_instructions(base: str, profile, summaries, *, first_call: bool, opening: str, now: datetime,
@@ -130,8 +133,11 @@ class Directory:
         self.characters: dict[int, Character] = {}
         self.operator_lines: tuple[str, ...] = ()
         self._last_mystery: int | None = None
+        self.timeline: TimeLine | None = None
         if cfg.party_line.enabled:
             self._load_party_line()
+            if cfg.party_line.time_line:
+                self.timeline = TimeLine(cfg, self.rng)
 
     def _load_party_line(self) -> None:
         with self.cfg.path("config/party_line.toml").open("rb") as fh:
@@ -155,6 +161,8 @@ class Directory:
     def resolve(self, digit: int) -> int | None:
         """The extension that answers ``digit``, or None if it isn't in service."""
         if digit == 7 and self.cfg.party_line.living_seven and {2,4} <= self.characters.keys():
+            return 7
+        if digit == 7 and self.timeline and self.timeline.packs:
             return 7
         if digit == 1:
             return 1
@@ -207,6 +215,14 @@ class Directory:
         if block:
             instructions = f"{instructions}\n\n{block}"
         return Persona(dial, name, memory_id, self.voice(name), instructions, greeting, generation, chisme_ids=ids)
+
+    def year_persona(self, pack: Pack) -> Persona:
+        """Dial 7: someone living in ``pack``'s year. They get no notes, gossip or present-day date."""
+        person = self.timeline.person(pack)
+        greeting = self.rng.choice(person.greetings)
+        instructions = "\n\n".join([self.timeline.instructions(pack, person, greeting), ONLINE_NOTE, VOLUME_NOTE])
+        return Persona(7, person.name, "time-line", self.cfg.voices.get(person.name) or person.voice,
+                       instructions, greeting, remember=False, year=pack.year)
 
     # ---- the creator bit -------------------------------------------------------------
     def creator_block(self, name: str) -> str:
@@ -284,6 +300,8 @@ class Directory:
             opening, cellmate, mystery, closing = ("Operator.", "For Cellmate, dial one.",
                                                    "For a mystery caller, dial nine.", [])
         entries = [f"For {c.name}, dial {WORDS[d]}." for d, c in sorted(self.characters.items())]
+        if self.timeline and self.timeline.packs:
+            entries.append("To call a year gone by, dial seven.")
         has_mystery = any(2 <= d <= 6 for d in self.characters)
         return " ".join([opening, cellmate, *entries, *([mystery] if has_mystery else []), *closing])
 

@@ -89,7 +89,9 @@ journalctl -u cellmate-pi -f
   (up to `crossed_wires_turns` more rounds); speak, cough or interrupt and they gasp and
   pull you into the drama. Dorothy doesn't list it in the directory. (The NUC's outside
   line, also on 8, needs Bluetooth and isn't in this build.)
-- **7 and unassigned numbers:** the three not-in-service tones, then dial tone again.
+- **7 the Time Line** (with `time_line = true`): Dorothy asks for a year; dial its four digits.
+  See [section 8](#8-the-time-line-dial-a-year).
+- **Numbers not in service:** the three not-in-service tones, then dial tone again.
 - **"Volume up" / "volume down"** (or "louder" / "softer") on its own during any call steps the
   earpiece about 3 dB and beeps at the new level; two low blips mean it's at the limit. The level is
   remembered across calls and reboots (`var/volume.json`). Settings: `volume_*` under `[audio]`.
@@ -138,7 +140,51 @@ The gossip is stored in `var/chisme.db`, with the text encrypted by `var/chisme.
 The words of a call stay in memory only until its rumor is written. They're never saved
 or logged. Set `memory.mode = "off"` or `[chisme] enabled = false` to turn gossip off.
 
-## 8. Optional extras
+## 8. The Time Line (dial a year)
+
+Dial **7**, then a year: 1-9-4-5. Dorothy puts you through, an old broadcast plays, and someone
+living in that year turns down the radio and answers. They know nothing later than their own
+date. While you're connected:
+
+- **0** gets Dorothy, who says the person was invented and what really happened next.
+- **7** asks for another year. Any other number switches lines as usual.
+
+Years without a pack get the nearest one, and Dorothy says so. So far there's one pack, **1945**:
+Baltimore, the evening Japan's surrender was announced. Two people take turns answering, a
+shipyard welder and a Pullman porter, because the same night looked different to each.
+
+These calls leave no notes and no gossip, and the characters see nothing from earlier calls.
+The audio still goes to OpenAI like any other call.
+
+### The broadcast
+
+The recording isn't in this repository, because most US recordings from 1923 on are still
+under copyright. Each pack names one on the Internet Archive, and this copies a short clip
+to the phone:
+
+```sh
+sudo apt-get install -y ffmpeg
+.venv/bin/python scripts/fetch_broadcasts.py 1945
+aplay var/timeline/1945.wav                                    # listen before students do
+.venv/bin/python scripts/fetch_broadcasts.py 1945 --start 95   # try another spot
+```
+
+Without a clip you hear tuning static, then the greeting.
+
+### Adding a year
+
+Copy `assets/timeline/1945.toml` to `<year>.toml` and change everything in it: the date and place,
+the facts, the people, the broadcast. Restart the service. The rules every character follows are
+in `assets/timeline/shared.md`.
+
+- **Check every fact** and list where it came from under `sources`. The character leans on them.
+- **Invent the people.** Don't put words in a real person's mouth.
+- **Dorothy's lines** (`connect_line`, `after_line`) are recordings. Render them on another computer
+  with `scripts/render_operator.py /path/to/kokoro year_1969 after_1969`. A missing one is skipped.
+- **For a class,** have the teacher read the pack and try a call first. The facts are fixed, but
+  the conversation is improvised by an AI and can still get things wrong.
+
+## 9. Optional extras
 
 All of these are off by default and are set in `config/pi.toml`. They have had
 less use than the rest, so try them at the bench first.
@@ -146,7 +192,7 @@ less use than the rest, so try them at the bench first.
 | Extra | Setting |
 |---|---|
 | Quiet background sounds for each character's room | `ambience = 0.008` under `[audio]` |
-| Two characters on one call, dial 7 | `living_seven = true` under `[party_line]` |
+| Two characters on one call, dial 7 | `living_seven = true` and `time_line = false` under `[party_line]` |
 | "Call me back" and scheduled rings (earpiece only) | `enabled = true` under `[callbacks]` |
 | Characters joke about the phone's builder | `creator = true` under `[party_line]`, after putting your name in `config/creator.toml` |
 | Low-battery warning | `battery_path`, if your battery appears in `/sys/class/power_supply` |

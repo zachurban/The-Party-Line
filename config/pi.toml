@@ -48,7 +48,8 @@ dial_debounce_ms = 8
 dial_timeout_ms = 300
 
 [party_line]
-living_seven = false  # experimental two-session conversation
+time_line = true      # dial 7, then a year, to talk to someone living in it (docs/PI.md, section 8)
+living_seven = false  # experimental two-session conversation; also uses 7, so turn time_line off first
 world_tokens = 700  # per-character fictional context ceiling, zero disables
 creator = false  # true: characters have opinions about their creator (put your name in config/creator.toml)
 local_operator = true  # false restores live Dorothy and her improvised gossip

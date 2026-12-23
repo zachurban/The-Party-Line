@@ -5,6 +5,8 @@
     2-6           the Party Line characters in config/party_line.toml
     9             a mystery caller (one of 2-6, not the same one twice in a row)
     0             Dorothy reads the directory, then dial tone again
+    7             the Time Line, if enabled: Dorothy asks for a year, four digits, then someone
+                  living in it answers; 0 from there gets Dorothy on what was real, 7 another year
     anything else the three not-in-service tones, then dial tone again
     handset down  the call ends at once; its note is written in the background
 
@@ -42,7 +44,7 @@ from cellmate.memory import Memory
 
 from . import chisme_engine as chisme
 from .ambience import Room
-from .announcements import Operator, clip
+from .announcements import Operator, clip, has
 from .audio import AudioIO
 from .callbacks import Earpiece, Schedule
 from .config import Config
@@ -51,6 +53,7 @@ from .gpio import Digit, Event
 from .party import Party
 from .personas import Directory, Persona
 from .realtime import CallFailed, RealtimeCall
+from .timeline import tuning
 
 log = logging.getLogger(__name__)
 
@@ -74,6 +77,8 @@ class Phone:
         self._finishing = {}
         self._wrap_slots = asyncio.Semaphore(2)  # notes and rumors run two at a time; the rest wait
         self._switch_to: int | None = None  # digit dialed mid-call
+        self._bed = None  # Time Line: the radio, being turned down under the greeting
+        self._after_year = 0  # Time Line: the year just called, for Dorothy's closing words
         self.wake_call = False  # set by run() from party_line.wake_call
         self._asleep = False  # wake_call: waiting for a press of the hook switch
         self._answered: asyncio.Event | None = None  # set while Cellmate's call is ringing
@@ -220,6 +225,7 @@ class Phone:
             await asyncio.gather(task, return_exceptions=True)
         self._answered = None
         self._switch_to = None
+        self._bed, self._after_year = None, 0
         self.audio.player.clear()
 
     async def _line_after_wipe(self) -> None:
@@ -267,16 +273,22 @@ class Phone:
                 self.announced = self.warning
             digit = None if incoming else await self._wait_for_digit()
             while True:
+                after, self._after_year = self._after_year, 0
                 if incoming is not None:
                     persona, call, connecting = incoming
                     incoming = None
                     reason = await self._call(persona, call=call, connecting=connecting)
                     log.info("call ended: %s", reason)
+                elif digit == 7 and self.directory.timeline and self.directory.resolve(7) == 7:
+                    reason = await self._time_line()
+                    log.info("call ended: %s", reason)
                 elif digit == 0 and self.directory.characters:
-                    if self.cfg.party_line.local_operator:
+                    if self.cfg.party_line.local_operator or has(f"after_{after}"):
                         operator = Persona(0, "Dorothy", "operator", "", "", "")
                         try:
-                            reason = await self._talk(Operator(self.audio), operator, False)
+                            reason = await self._talk(
+                                Operator(self.audio, f"after_{after}" if has(f"after_{after}") else "directory"),
+                                operator, False)
                         finally:
                             self.audio.player.clear()
                     else:
@@ -333,6 +345,86 @@ class Phone:
             return None
         finally:
             player.clear()
+
+    # ---- the Time Line (dial 7) ------------------------------------------------------
+    async def _ask_year(self) -> int | None:
+        """Dorothy asks; the caller dials four digits. None: they gave up, so back to dial tone."""
+        player = self.audio.player
+        prompt = "year_ask"
+        try:
+            for _ in range(3):
+                player.clear()
+                player.play(clip(prompt, self.audio), tag="operator")
+                year, digits, timeout = 0, 0, 20.0
+                while digits < 4:
+                    ev = await asyncio.wait_for(self._digits.get(), timeout)
+                    player.clear()  # she stops talking the moment the dial moves
+                    if isinstance(ev, Digit):
+                        year, digits = year * 10 + ev.value, digits + 1
+                    timeout = 10.0
+                if self.directory.timeline.valid(year):
+                    return year
+                prompt = "year_invalid"
+        except TimeoutError:
+            pass
+        finally:
+            player.clear()
+        return None
+
+    async def _time_line(self) -> str:
+        """Ask for a year, then connect while Dorothy, the static and an old broadcast play."""
+        line, player = self.directory.timeline, self.audio.player
+        year = await self._ask_year()
+        if year is None:
+            return "done"
+        pack = line.nearest(year)
+        persona = self.directory.year_persona(pack)
+        log.info("time line: %d asked for, %d answers", year, pack.year)
+        call = self.call_factory(self.cfg, self.audio, persona, self.memory, on_wipe=self.wipe)
+        connecting = asyncio.ensure_future(call.connect())
+        try:
+            radio = await asyncio.to_thread(line.broadcast, pack, player.rate)
+            player.reset()
+            names = (["year_nearest"] if pack.year != year else []) + [f"year_{pack.year}"]
+            for name in names:
+                if has(name):
+                    player.play(clip(name, self.audio), tag="operator")
+            player.play(tuning(player.rate, self.cfg.audio.tone_level), tag="tone")
+            self._bed = None
+            if radio:
+                clear, self._bed = radio
+                player.play(clear, tag="broadcast")
+            digit = await self._during_intro(persona)
+        except BaseException:
+            await self._drop(call, connecting)
+            raise
+        if digit is not None:
+            await self._drop(call, connecting)
+            self._switch_to = digit
+            return "switched"
+        reason = await self._call(persona, call=call, connecting=connecting)
+        if reason == "switched":  # they talked, then dialed on: 0 gets Dorothy on what was real
+            self._after_year = pack.year
+        return reason
+
+    async def _during_intro(self, persona: Persona) -> int | None:
+        """Wait out the introduction, or return the digit that switches lines during it."""
+        heard = asyncio.ensure_future(self.audio.player.drained())
+        dial = asyncio.ensure_future(self._switch_digit(persona))
+        try:
+            await asyncio.wait({heard, dial}, return_when=asyncio.FIRST_COMPLETED)
+            return dial.result() if dial.done() else None
+        finally:
+            for task in (heard, dial):
+                task.cancel()
+            await asyncio.gather(heard, dial, return_exceptions=True)
+
+    async def _drop(self, call, connecting) -> None:
+        """Abandon a call nobody has spoken on yet."""
+        connecting.cancel()
+        self.audio.player.clear()
+        self._spawn(call.close())
+        await asyncio.gather(connecting, return_exceptions=True)
 
     async def _play_once(self, samples) -> None:
         player = self.audio.player
@@ -396,6 +488,8 @@ class Phone:
         """Run the call until it ends, or until a digit dialed mid-call switches lines."""
         if self.cfg.audio.ambience and 0 <= persona.dial <= 6:
             self.audio.player.room = Room(self.audio.player.rate, persona.dial, self.cfg.audio.ambience)
+        if persona.year:
+            self.audio.player.room, self._bed = self._bed, None
         talk = asyncio.ensure_future(call.run(listen=listen))
         dial = asyncio.ensure_future(self._switch_digit(persona))
         try:
@@ -435,7 +529,7 @@ class Phone:
     # ---- after hang-up, in the background ------------------------------------------
     async def _wrap_up(self, call, persona: Persona, *, save: bool) -> None:
         """The call's private note, then its rumor for the Chisme Engine. Never blocks the next call."""
-        store = self.directory.chisme
+        store = None if persona.year else self.directory.chisme  # nothing from the Time Line becomes gossip
         epoch = self.memory.generation
         generation = store.generation if store is not None else 0
         async with self._wrap_slots:
@@ -489,7 +583,8 @@ class Phone:
 
     def _can_switch(self, digit: int, current: Persona) -> bool:
         if digit == 7:
-            return current.dial != 7 and self.directory.resolve(7) == 7
+            # From one year straight to another is fine; the two-voice line can't call itself.
+            return (current.dial != 7 or bool(current.year)) and self.directory.resolve(7) == 7
         if digit == current.dial:
             return False
         if digit == 8:
